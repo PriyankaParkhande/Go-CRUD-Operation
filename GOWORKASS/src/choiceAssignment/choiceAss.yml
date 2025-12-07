@@ -1,0 +1,112 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Excel-MySQL-Redis API",
+    "description": "API for uploading Excel files, parsing their data, storing in MySQL, and caching in Redis."
+  },
+  "host": "localhost:8080",
+  "basePath": "/",
+  "schemes": ["http"],
+  "paths": {
+    "/upload": {
+      "post": {
+        "summary": "Upload an Excel file",
+        "description": "Uploads an Excel file, parses its content, stores it in MySQL, and caches it in Redis.",
+        "consumes": ["multipart/form-data"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "The Excel file to upload",
+            "required": true,
+            "type": "file"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File uploaded and data saved successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "File uploaded and data saved successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid file or request",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "File is required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Failed to insert data into MySQL"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data": {
+      "get": {
+        "summary": "Fetch all data",
+        "description": "Fetches all data from Redis or MySQL if Redis cache is empty.",
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "Data fetched successfully",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "Name": {
+                    "type": "string",
+                    "example": "John Doe"
+                  },
+                  "Email": {
+                    "type": "string",
+                    "example": "johndoe@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Failed to fetch data"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
